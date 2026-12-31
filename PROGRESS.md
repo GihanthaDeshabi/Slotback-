@@ -60,7 +60,7 @@ The notes above describe the version before this work and are kept as history. T
 
 ## Remaining
 
-- By a person: the 65 manual cases, the first CI run, the licence, commit and push.
+- By a person: the 65 manual cases and the licence. The project was pushed on 31 December 2026, and the first CI run passed.
 - Known issues: [known-issues.md](SlotBack-Academy/QA/known-issues.md). Roadmap: guide 24.
 
 ## Next action

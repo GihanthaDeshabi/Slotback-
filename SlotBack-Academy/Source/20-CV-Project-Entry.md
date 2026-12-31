@@ -10,9 +10,9 @@ An interviewer will test every line. One line that you cannot defend damages all
 |---|---|---|
 | "Used by 5 clients" | "Tested with five fictional businesses" | There are no clients |
 | "Recovered LKR 10,500 in sales" | Leave it out | It is demo data |
-| "Deployed to production" | "Runs locally; CI workflow prepared" | Nothing is deployed |
+| "Deployed to production" | "Runs locally; CI on GitHub Actions" | Nothing is deployed |
 | "Dockerised application" | "PostgreSQL compose file" or nothing | The API and web app have no image |
-| "CI/CD pipeline" | "GitHub Actions workflow for CI (not yet run remotely)" | After the first green run, remove the note |
+| "CI/CD pipeline" | "CI with GitHub Actions" | There is no automatic deployment, so no CD |
 | "Sends SMS and WhatsApp" | "Outbox with a simulated channel" | No provider is connected |
 | "Secure", "GDPR compliant" | Name the measure | No audit was made |
 
@@ -38,7 +38,7 @@ Choose three or four bullets. Do not use all.
 ## Bullets for a DevOps or platform role
 
 - Wrote a one-command local setup that creates secrets, starts an isolated PostgreSQL and applies migrations without touching existing databases.
-- Designed a GitHub Actions workflow with parallel test jobs, a throwaway PostgreSQL service and read-only permissions *(prepared; not yet run remotely)*.
+- Designed a GitHub Actions workflow with parallel test jobs, a throwaway PostgreSQL service and read-only permissions.
 - Found and fixed a time-zone defect that shifted stored timestamps on servers outside UTC, with a data migration and a regression test.
 - Built restart-safe background work with database deadlines and a transactional outbox with limited, growing retries.
 - Scripted a local backup and restore check that compares every table by checksum.
@@ -64,7 +64,7 @@ All are in `SlotBack-Academy/QA/automation-results.md`: 162 automated tests (55 
 2. Check that no secret is tracked: `git ls-files | Select-String "\.env$"` prints nothing.
 3. Decide about the license. `package.json` says MIT, but there is no LICENSE file. This is your decision.
 4. Pin the repository and add the description from `SlotBack-Academy/Portfolio/github-description.md`.
-5. After the first push, open the **Actions** tab. Only a green run allows the words "CI passes".
+5. Open the **Actions** tab. Only a green newest run allows the words "CI passes".
 
 ## Skills section
 

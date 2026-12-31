@@ -59,11 +59,15 @@ Error states: [diary conflict](screenshots/overview-conflict.png), [lost connect
 
 Automated checks find only part of all accessibility problems. No screen reader and no real phone was used.
 
+## Continuous integration
+
+[GitHub Actions](../.github/workflows/ci.yml) runs the checks, integration, race and browser tests for each push to `main`. The first run on GitHub, on 31 December 2026, passed all four jobs on Ubuntu with PostgreSQL 17.
+
 ## Not tested
 
-- Docker Compose and the GitHub Actions workflow.
+- Docker Compose.
 - Firefox, Safari and real devices.
-- macOS and Linux.
+- macOS. On Linux, only the CI run.
 - Long runs, large data and many businesses.
 
 The [feature map](../SlotBack-Academy/QA/feature-map.md) links each feature to its tests, and [manual cases](../SlotBack-Academy/QA/manual-test-template.csv) cover what a person should check.

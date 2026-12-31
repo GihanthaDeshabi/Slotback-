@@ -50,9 +50,12 @@ The customer pages were opened in contexts without the staff cookie. `e2e/busine
 
 Version `841b7a5`, before this work: 37 unit, 52 integration, 5 race and 16 browser tests passed. A separate audit of that version refused 600 of 600 attempts to use IDs of other businesses, but showed that the database accepted three kinds of links between businesses, and that "Opal" could not register after "Opal 2". Both are fixed and have tests.
 
+## GitHub Actions
+
+The first run on GitHub, on 31 December 2026, passed all four jobs on Ubuntu with PostgreSQL 17. The numbers above are from the local runs.
+
 ## Not run
 
-- GitHub Actions: the workflow file exists and has never run on GitHub.
 - Docker Compose: there is no Docker on this computer.
-- Firefox, Safari, real phones, screen readers, macOS, Linux.
+- Firefox, Safari, real phones, screen readers, macOS. Linux only in CI.
 - Load tests and long runs.

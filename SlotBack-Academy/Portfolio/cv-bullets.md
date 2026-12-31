@@ -16,7 +16,7 @@ TypeScript, NestJS, PostgreSQL, Prisma, Next.js, React, Socket.IO, Playwright
 ## DevOps or platform engineering
 
 - Wrote a one-command local setup that creates secrets, starts an isolated PostgreSQL and applies migrations without touching existing databases.
-- Designed a GitHub Actions workflow with parallel test jobs, a throwaway PostgreSQL service and read-only permissions (prepared; not yet run remotely).
+- Designed a GitHub Actions workflow with parallel test jobs, a throwaway PostgreSQL service and read-only permissions.
 - Found and fixed a time-zone defect that shifted stored timestamps on servers outside UTC, with a data migration and a regression test.
 - Built restart-safe background work with database deadlines and a transactional outbox with limited, growing retries.
 - Scripted a local backup and restore check that compares every table by checksum.

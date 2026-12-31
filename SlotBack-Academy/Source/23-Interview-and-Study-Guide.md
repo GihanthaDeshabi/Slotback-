@@ -113,7 +113,7 @@ The cookie is SameSite=Lax, the server checks the Origin header, and each change
 Important rules are inside the database. A mock would accept an overlapping booking and the test would be green for the wrong reason.
 
 **23. Do you have CI/CD?**
-There is a GitHub Actions workflow that runs checks and three test suites against a throwaway PostgreSQL. [Before the first push: it has not run remotely yet.] There is no deployment, so no CD.
+There is a GitHub Actions workflow that runs checks and three test suites against a throwaway PostgreSQL. It runs for each push to the main branch. There is no deployment, so no CD.
 
 **24. How would you deploy it?**
 A managed PostgreSQL with backups, one long-running API process because of the scheduler and WebSockets, the web app on a Node host, HTTPS, secrets in a secret store, practice mode off. Migrations run as their own step. I have not done this for the project.

@@ -1,5 +1,7 @@
 # SlotBack
 
+[![CI](https://github.com/GihanthaDeshabi/Slotback-/actions/workflows/ci.yml/badge.svg)](https://github.com/GihanthaDeshabi/Slotback-/actions/workflows/ci.yml)
+
 **Cancelled-appointment recovery for businesses that work with bookings.** A NestJS API, PostgreSQL and a Next.js app, built around one hard question: when a customer cancels, how do you give the free time to the next right person without ever giving it to two?
 
 SlotBack asks the first suitable person on the waitlist, waits for an answer, then asks the next. An accepted time is held until staff confirm it. The project runs locally with five fictional businesses: a salon, physiotherapy, tutoring, vehicle service and a dental practice. Messages are simulated.
@@ -140,7 +142,7 @@ Errors always have the same shape: `{ "code": "SLOT_TAKEN", "message": "…", "f
 
 ## Tests
 
-162 automated tests passed locally on 31 December 2026: 55 unit, 74 integration with a real PostgreSQL, 6 with simultaneous requests and 27 in a browser. One of them sends 100 acceptances of one offer at the same time; exactly one hold was stored. [Commands, conditions and gaps](docs/TESTING.md).
+162 automated tests passed locally on 31 December 2026: 55 unit, 74 integration with a real PostgreSQL, 6 with simultaneous requests and 27 in a browser. One of them sends 100 acceptances of one offer at the same time; exactly one hold was stored. The same suites also run on GitHub Actions for every push. [Commands, conditions and gaps](docs/TESTING.md).
 
 ## Documentation
 
@@ -159,6 +161,6 @@ Errors always have the same shape: `{ "code": "SLOT_TAKEN", "message": "…", "f
 - The app is made for `localhost`. Before real customers use it, it needs HTTPS (`COOKIE_SECURE=true`), `DEMO_MODE=false`, backups, monitoring, password reset, a data-retention policy and a security review.
 - Run one API process. The database rules are safe with more, but live updates and rate limits are kept in memory.
 - Blocked time is checked by the application, not by a database constraint. [Why](docs/ARCHITECTURE.md#trade-offs).
-- Docker Compose and the GitHub Actions workflow are written but have not been run, because the development laptop has no Docker and the project had not been pushed.
+- Docker Compose is written but has not been run, because the development laptop has no Docker.
 
 All businesses, people and data are fictional.

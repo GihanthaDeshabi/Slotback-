@@ -19,7 +19,8 @@ What kind of proof exists for each area. The full list with handlers, tables and
 | Separation of the five businesses | Runtime | Integration, SQL lab 03 |
 | Changing a password; other sessions end | Runtime | Integration |
 | Health answer 503 | Runtime | Integration, with a simulated database failure |
-| CI on GitHub, Docker Compose | Planned | Files exist, never run |
+| CI on GitHub | Runtime | First run passed, four jobs |
+| Docker Compose | Planned | File exists, never run |
 | Row-level security, sending, payment, password reset | Planned | Not built |
 
 ## Gaps

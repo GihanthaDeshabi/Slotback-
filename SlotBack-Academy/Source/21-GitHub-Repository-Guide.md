@@ -1,6 +1,6 @@
 # GitHub repository guide
 
-What a visitor sees, how the repository is organised, how to check it for secrets, and the steps before the first push. Nothing has been pushed.
+What a visitor sees, how the repository is organised, how to check it for secrets, and the steps before each release.
 
 ## What a visitor does
 
@@ -105,8 +105,8 @@ If you plan to sell the product, decide **before** you publish. A licence given 
 3. The secret check prints nothing.
 4. Licence decided.
 5. Create an empty repository on GitHub, push, open **Actions**.
-6. If CI is red, read the first failing step. The workflow has never run there, so expect to fix something.
-7. Only when it is green, add a badge and write "CI passes".
+6. If CI is red, read the first failing step. The first run of this project was green.
+7. Write "CI passes" only while the badge in the README is green.
 8. Fill in description and topics from `SlotBack-Academy/Portfolio/github-description.md`.
 9. Open the page in a private window and follow your own README.
 

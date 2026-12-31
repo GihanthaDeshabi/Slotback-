@@ -80,7 +80,6 @@ Guides 21, 22 and 24 follow when you are ready to publish.
 
 | Blocker | Who can remove it |
 |---|---|
-| CI has never run on GitHub | You, with the first push |
 | Licence is not decided | You, see guide 21 |
 | Manual register is empty | You, with guide 08 |
 | Docker Compose is untested | Someone with Docker |

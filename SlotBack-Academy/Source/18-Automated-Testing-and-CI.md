@@ -81,7 +81,7 @@ CI means *continuous integration*: a server runs the checks for each change. The
 
 `permissions: contents: read` gives the job no right to change the repository. The password in the file is for a database that lives for some minutes. `concurrency` stops an old run when a new commit arrives.
 
-**State:** the file was read and its commands work locally. It has **never run on GitHub**, because the project has not been pushed. Say this if someone asks.
+**State:** The first run on GitHub, on 31 December 2026, passed all four jobs on Ubuntu with PostgreSQL 17. Look at the **Actions** tab for the newest result before you say that it passes.
 
 ## Coverage by feature
 
@@ -105,7 +105,6 @@ The table counts tests that exist for a feature. It is not a percentage of lines
 - Only Chromium. No Firefox, no Safari, no real phone.
 - No screen reader.
 - No real message provider.
-- PostgreSQL 17 in CI is planned, not yet proven.
 
 ## Your own tests are separate
 

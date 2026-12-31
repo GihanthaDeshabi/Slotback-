@@ -17,7 +17,7 @@ State of 31 December 2026.
 
 ## Not proven
 
-- CI on GitHub and Docker Compose have never run.
+- Docker Compose has never run.
 - No test on another computer, on a phone, with a screen reader, or in Firefox and Safari.
 
 ## Fixed in this work
