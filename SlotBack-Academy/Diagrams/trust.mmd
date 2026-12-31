@@ -1,0 +1,15 @@
+flowchart LR
+  subgraph B["Not trusted: browsers"]
+    ST["Staff page<br/>cookie, CSRF token"]
+    CU["Customer page<br/>link token"]
+  end
+  subgraph API["Trusted: API process"]
+    G["AuthGuard<br/>origin, session, CSRF, role"] --> SV["Services<br/>businessId from the session"]
+    TK["Token check<br/>SHA-256 lookup"] --> SV
+  end
+  subgraph D["Trusted: database"]
+    DB[("Constraints and<br/>composite foreign keys")]
+  end
+  ST --> G
+  CU --> TK
+  SV --> DB

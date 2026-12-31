@@ -1,0 +1,235 @@
+{
+  "measuredAt": "2026-12-31T15:15:01.919Z",
+  "node": "v24.16.0",
+  "note": "One computer, real HTTP over loopback, real PostgreSQL, rate limiter off.",
+  "results": {
+    "100 accepts, different attempts": {
+      "requests": 100,
+      "statuses": {
+        "200": 1,
+        "409 OFFER_USED": 99
+      },
+      "elapsedMs": 1292,
+      "p50Ms": 947,
+      "p95Ms": 1226
+    },
+    "20 confirms of one hold": {
+      "requests": 20,
+      "statuses": {
+        "200": 20
+      },
+      "elapsedMs": 279,
+      "p50Ms": 231,
+      "p95Ms": 270
+    },
+    "20 \"attended and paid\" submits": {
+      "requests": 20,
+      "statuses": {
+        "200": 20
+      },
+      "elapsedMs": 226,
+      "p50Ms": 183,
+      "p95Ms": 221
+    },
+    "100 accepts, same attempt repeated": {
+      "requests": 100,
+      "statuses": {
+        "200": 100
+      },
+      "elapsedMs": 888,
+      "p50Ms": 562,
+      "p95Ms": 859
+    },
+    "round 1: accept 0 ms after 3 bookings": {
+      "requests": 4,
+      "statuses": {
+        "200": 1,
+        "409 SLOT_HELD": 3
+      },
+      "elapsedMs": 54,
+      "p50Ms": 53,
+      "p95Ms": 54
+    },
+    "round 2: accept 8 ms after 3 bookings": {
+      "requests": 4,
+      "statuses": {
+        "200": 1,
+        "409 SLOT_HELD": 3
+      },
+      "elapsedMs": 70,
+      "p50Ms": 66,
+      "p95Ms": 69
+    },
+    "round 3: accept 16 ms after 3 bookings": {
+      "requests": 4,
+      "statuses": {
+        "200": 1,
+        "409 SLOT_HELD": 3
+      },
+      "elapsedMs": 83,
+      "p50Ms": 80,
+      "p95Ms": 82
+    },
+    "round 4: accept 24 ms after 3 bookings": {
+      "requests": 4,
+      "statuses": {
+        "201": 1,
+        "409 SLOT_TAKEN": 2,
+        "410 OFFER_WITHDRAWN": 1
+      },
+      "elapsedMs": 116,
+      "p50Ms": 108,
+      "p95Ms": 116
+    },
+    "round 5: accept 32 ms after 3 bookings": {
+      "requests": 4,
+      "statuses": {
+        "201": 1,
+        "409 SLOT_TAKEN": 2,
+        "410 OFFER_WITHDRAWN": 1
+      },
+      "elapsedMs": 64,
+      "p50Ms": 59,
+      "p95Ms": 63
+    },
+    "round 6: accept 40 ms after 3 bookings": {
+      "requests": 4,
+      "statuses": {
+        "201": 1,
+        "409 SLOT_TAKEN": 2,
+        "410 OFFER_WITHDRAWN": 1
+      },
+      "elapsedMs": 94,
+      "p50Ms": 87,
+      "p95Ms": 92
+    },
+    "round 7: accept 48 ms after 3 bookings": {
+      "requests": 4,
+      "statuses": {
+        "201": 1,
+        "409 SLOT_TAKEN": 2,
+        "410 OFFER_WITHDRAWN": 1
+      },
+      "elapsedMs": 84,
+      "p50Ms": 80,
+      "p95Ms": 84
+    },
+    "round 8: accept 56 ms after 3 bookings": {
+      "requests": 4,
+      "statuses": {
+        "201": 1,
+        "409 SLOT_TAKEN": 2,
+        "410 OFFER_WITHDRAWN": 1
+      },
+      "elapsedMs": 95,
+      "p50Ms": 88,
+      "p95Ms": 95
+    },
+    "winners over 8 rounds": {
+      "hold": 3,
+      "booking": 5
+    },
+    "round 1: 1 booking and 1 blocked time": {
+      "requests": 2,
+      "statuses": {
+        "201": 1,
+        "409 DIARY_CONFLICT": 1
+      },
+      "elapsedMs": 36,
+      "p50Ms": 36,
+      "p95Ms": 36
+    },
+    "round 2: 1 booking and 1 blocked time": {
+      "requests": 2,
+      "statuses": {
+        "201": 1,
+        "409 DIARY_CONFLICT": 1
+      },
+      "elapsedMs": 31,
+      "p50Ms": 31,
+      "p95Ms": 31
+    },
+    "round 3: 1 booking and 1 blocked time": {
+      "requests": 2,
+      "statuses": {
+        "201": 1,
+        "409 DIARY_CONFLICT": 1
+      },
+      "elapsedMs": 40,
+      "p50Ms": 40,
+      "p95Ms": 40
+    },
+    "round 4: 1 booking and 1 blocked time": {
+      "requests": 2,
+      "statuses": {
+        "201": 1,
+        "409 DIARY_CONFLICT": 1
+      },
+      "elapsedMs": 23,
+      "p50Ms": 23,
+      "p95Ms": 23
+    },
+    "round 5: 1 booking and 1 blocked time": {
+      "requests": 2,
+      "statuses": {
+        "201": 1,
+        "409 DIARY_CONFLICT": 1
+      },
+      "elapsedMs": 31,
+      "p50Ms": 31,
+      "p95Ms": 31
+    },
+    "round 6: 1 booking and 1 blocked time": {
+      "requests": 2,
+      "statuses": {
+        "201": 1,
+        "409 DIARY_CONFLICT": 1
+      },
+      "elapsedMs": 38,
+      "p50Ms": 38,
+      "p95Ms": 38
+    },
+    "round 7: 1 booking and 1 blocked time": {
+      "requests": 2,
+      "statuses": {
+        "201": 1,
+        "409 DIARY_CONFLICT": 1
+      },
+      "elapsedMs": 41,
+      "p50Ms": 41,
+      "p95Ms": 41
+    },
+    "round 8: 1 booking and 1 blocked time": {
+      "requests": 2,
+      "statuses": {
+        "201": 1,
+        "409 DIARY_CONFLICT": 1
+      },
+      "elapsedMs": 29,
+      "p50Ms": 29,
+      "p95Ms": 29
+    },
+    "block or booking over 8 rounds": {
+      "block": 8,
+      "booking": 0
+    },
+    "2 cancellations at once": {
+      "requests": 2,
+      "statuses": {
+        "200": 2
+      },
+      "elapsedMs": 217,
+      "p50Ms": 217,
+      "p95Ms": 217
+    },
+    "30 repeats of one booking form": {
+      "requests": 30,
+      "statuses": {
+        "201": 30
+      },
+      "elapsedMs": 715,
+      "p50Ms": 664,
+      "p95Ms": 708
+    }
+  }
+}

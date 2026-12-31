@@ -1,0 +1,8 @@
+flowchart TB
+  Q["A booking failed"] --> N{"Is there a request<br/>in the Network panel?"}
+  N -- no --> F["Browser side:<br/>form message or console"]
+  N -- "yes, no answer" --> H{"Does /api/health<br/>answer?"}
+  H -- no --> SV["API is not running"]
+  H -- "503" --> DB["Database is down"]
+  N -- "4xx" --> C["Read code and message:<br/>401, 403, 404, 409 are decisions"]
+  N -- "500" --> L["Read the Error line<br/>in the API terminal"]

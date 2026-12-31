@@ -1,0 +1,44 @@
+{
+  "name": "slotback",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Fill cancelled appointments from the waitlist, one safe offer at a time.",
+  "license": "MIT",
+  "workspaces": [
+    "apps/api",
+    "apps/web"
+  ],
+  "engines": {
+    "node": "^22.12.0 || >=24.0.0",
+    "npm": ">=10"
+  },
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "dev": "node scripts/run.mjs dev",
+    "start": "node scripts/run.mjs start",
+    "practice": "node scripts/run.mjs practice",
+    "practice:setup": "node scripts/practice.mjs",
+    "db:start": "node scripts/db.mjs start",
+    "db:stop": "node scripts/db.mjs stop",
+    "db:status": "node scripts/db.mjs status",
+    "lint": "npm run lint --workspaces",
+    "typecheck": "npm run typecheck --workspaces",
+    "test:unit": "npm run test:unit -w @slotback/api",
+    "check": "node scripts/check.mjs",
+    "test:integration": "node scripts/test.mjs integration",
+    "test:race": "node scripts/test.mjs race",
+    "test:e2e": "node scripts/test.mjs e2e",
+    "build": "npm run build -w @slotback/api && npm run build -w @slotback/web",
+    "docs:pdf": "node SlotBack-Academy/Tools/build.mjs",
+    "docs:verify": "node SlotBack-Academy/Tools/verify.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.1",
+    "dotenv": "17.4.2",
+    "marked": "18.4.5",
+    "mermaid": "13.0.0",
+    "pdfjs-dist": "6.5.438",
+    "pg": "8.23.1"
+  }
+}

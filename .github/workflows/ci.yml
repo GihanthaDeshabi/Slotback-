@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Lint, types, unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run check
+
+  database:
+    name: ${{ matrix.suite }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [integration, race, e2e]
+    services:
+      # A throwaway server for this job. No project or remote database is involved.
+      postgres:
+        image: postgres:17-alpine
+        env: { POSTGRES_USER: slotback, POSTGRES_PASSWORD: ci-only, POSTGRES_DB: slotback }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U slotback" --health-interval 3s --health-retries 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - name: Write a CI-only configuration
+        run: |
+          {
+            echo "DB_MODE=external"
+            echo "DATABASE_URL=postgresql://slotback:ci-only@127.0.0.1:5432/slotback"
+            echo "TEST_DATABASE_URL=postgresql://slotback:ci-only@127.0.0.1:5432/slotback_test"
+            echo "DEMO_MODE=true"
+          } > .env
+      - run: npm run setup
+      - if: matrix.suite == 'e2e'
+        run: npm run build && npx playwright install --with-deps chromium
+      - run: npm run test:${{ matrix.suite }}
+      - if: failure() && matrix.suite == 'e2e'
+        uses: actions/upload-artifact@v4
+        with: { name: browser-test-results, path: .local/test-results, include-hidden-files: true, retention-days: 7 }

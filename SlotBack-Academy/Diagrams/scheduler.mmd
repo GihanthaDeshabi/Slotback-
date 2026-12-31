@@ -1,0 +1,8 @@
+flowchart LR
+  T["Every second<br/>RecoveryScheduler.tick"] --> R{"Still busy with<br/>the last tick?"}
+  R -- yes --> X["Skip this tick"]
+  R -- no --> P["processDue<br/>offers, holds, quiet hours, starts"]
+  P --> L["For each due item:<br/>lock, read again, settle"]
+  L --> F["flush<br/>due messages to the channel"]
+  F --> E["Event: changed"]
+  B["API start"] --> P

@@ -1,0 +1,14 @@
+sequenceDiagram
+  participant S as Staff page
+  participant A as API
+  participant D as PostgreSQL
+  participant J as Scheduler
+  S->>A: POST /appointments/:id/cancel
+  A->>D: Transaction: visit CANCELLED, reservation deleted, opening OFFERING, offer for Amaya, delivery PENDING
+  A->>D: After commit: delivery CAPTURED
+  A-->>S: 200 openingId, then the event "changed"
+  S->>A: GET /overview
+  S->>A: POST /demo/clock (10 minutes)
+  A->>J: processDue
+  J->>D: Lock opening, offer EXPIRED, Nimal skipped, offer for Sithu
+  A-->>S: event "changed"

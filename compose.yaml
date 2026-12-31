@@ -1,0 +1,21 @@
+# PostgreSQL only. The web app and the API run on the host.
+name: slotback
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: slotback
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?run "npm run setup" first}
+      POSTGRES_DB: slotback
+    ports:
+      # Host tools use 127.0.0.1:DB_PORT. Containers on this network use db:5432.
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
+    volumes:
+      - slotback_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U slotback -d slotback"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+volumes:
+  slotback_pgdata:

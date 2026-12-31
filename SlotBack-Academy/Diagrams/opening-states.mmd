@@ -1,0 +1,14 @@
+stateDiagram-v2
+  [*] --> OFFERING: someone fits
+  [*] --> WAITING: quiet hours
+  [*] --> EXHAUSTED: nobody fits
+  WAITING --> OFFERING: quiet hours end
+  OFFERING --> OFFERING: declined or expired
+  OFFERING --> HELD: accepted
+  OFFERING --> EXHAUSTED: nobody left
+  HELD --> OFFERING: hold ended
+  HELD --> FILLED: staff confirm
+  HELD --> CLOSED: conflict
+  EXHAUSTED --> OFFERING: search again
+  EXHAUSTED --> CLOSED: booked or closed
+  FILLED --> CLOSED: replacement cancelled

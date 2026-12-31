@@ -1,0 +1,566 @@
+// Every instant is timestamptz (UTC). Every price is an integer in minor units.
+// Constraints Prisma cannot express live in migrations/*_reservation_guards.
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// Decides wording and icons only. No booking rule depends on it.
+enum BusinessType {
+  SALON
+  PHYSIOTHERAPY
+  TUTORING
+  VEHICLE_SERVICE
+  DENTAL
+  OTHER
+}
+
+enum Role {
+  OWNER
+  STAFF
+}
+
+enum AppointmentStatus {
+  BOOKED
+  COMPLETED
+  NO_SHOW
+  CANCELLED
+}
+
+enum AppointmentSource {
+  STAFF
+  RECOVERY
+}
+
+enum ReservationKind {
+  APPOINTMENT
+  HOLD
+}
+
+enum WaitlistStatus {
+  ACTIVE
+  PAUSED
+  BOOKED
+  LEFT
+}
+
+enum ContactPreference {
+  SMS
+  WHATSAPP
+  EMAIL
+}
+
+enum OpeningStatus {
+  WAITING
+  OFFERING
+  HELD
+  FILLED
+  EXHAUSTED
+  CLOSED
+}
+
+enum OfferStatus {
+  OPEN
+  ACCEPTED
+  DECLINED
+  EXPIRED
+  WITHDRAWN
+}
+
+enum HoldStatus {
+  ACTIVE
+  CONFIRMED
+  EXPIRED
+  CONFLICT
+  RELEASED
+}
+
+enum DeliveryKind {
+  OFFER
+  HOLD_PLACED
+  HOLD_EXPIRED
+  OFFER_WITHDRAWN
+  CONFIRMED
+  CONFLICT
+}
+
+/// CAPTURED = stored on this computer by the simulated channel. SENT is reserved for a real provider.
+enum DeliveryStatus {
+  PENDING
+  CAPTURED
+  SENT
+  FAILED
+}
+
+enum ActorType {
+  USER
+  CUSTOMER
+  SYSTEM
+}
+
+enum ClockMode {
+  PAUSED
+  RUNNING
+}
+
+model Business {
+  id               String       @id @default(uuid(7)) @db.Uuid
+  slug             String       @unique
+  name             String
+  city             String
+  type             BusinessType @default(OTHER)
+  timezone         String       @default("Asia/Colombo")
+  currency         String       @default("LKR") @db.Char(3)
+  isDemo           Boolean      @default(false)
+  offerMinutes     Int          @default(10)
+  holdMinutes      Int          @default(5)
+  minNoticeMinutes Int          @default(30)
+  quietStartMin    Int          @default(1260)
+  quietEndMin      Int          @default(420)
+  createdAt        DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime     @updatedAt @db.Timestamptz(3)
+
+  memberships  Membership[]
+  sessions     Session[]
+  staff        Staff[]
+  services     Service[]
+  customers    Customer[]
+  appointments Appointment[]
+  reservations Reservation[]
+  waitlist     WaitlistEntry[]
+  openings     Opening[]
+  offers       Offer[]
+  holds        Hold[]
+  deliveries   Delivery[]
+  auditEvents  AuditEvent[]
+  diaryBlocks  DiaryBlock[]
+  clock        DemoClock?
+}
+
+model User {
+  id           String   @id @default(uuid(7)) @db.Uuid
+  email        String   @unique
+  name         String
+  passwordHash String
+  createdAt    DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @db.Timestamptz(3)
+
+  memberships Membership[]
+  sessions    Session[]
+}
+
+model Membership {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  userId     String    @db.Uuid
+  businessId String    @db.Uuid
+  role       Role
+  archivedAt DateTime? @db.Timestamptz(3)
+  createdAt  DateTime  @default(now()) @db.Timestamptz(3)
+  user       User      @relation(fields: [userId], references: [id])
+  business   Business  @relation(fields: [businessId], references: [id])
+
+  @@unique([userId, businessId])
+  @@index([businessId])
+}
+
+/// Login sessions run on real time, never on the demo clock.
+model Session {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  userId     String    @db.Uuid
+  businessId String    @db.Uuid
+  expiresAt  DateTime  @db.Timestamptz(3)
+  revokedAt  DateTime? @db.Timestamptz(3)
+  createdAt  DateTime  @default(now()) @db.Timestamptz(3)
+  user       User      @relation(fields: [userId], references: [id])
+  business   Business  @relation(fields: [businessId], references: [id])
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Staff {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  businessId String    @db.Uuid
+  name       String
+  color      String    @default("sage")
+  sortOrder  Int       @default(0)
+  archivedAt DateTime? @db.Timestamptz(3)
+  createdAt  DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime  @updatedAt @db.Timestamptz(3)
+  business   Business  @relation(fields: [businessId], references: [id])
+
+  services     StaffService[]
+  hours        StaffHours[]
+  appointments Appointment[]
+  reservations Reservation[]
+  openings     Opening[]
+  waitlist     WaitlistEntry[]
+  diaryBlocks  DiaryBlock[]
+
+  @@unique([businessId, id])
+}
+
+model Service {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  businessId  String    @db.Uuid
+  name        String
+  durationMin Int
+  priceMinor  Int
+  /// Minutes the provider needs afterwards to clean up or prepare. The customer never sees them.
+  bufferMin   Int       @default(0)
+  color       String    @default("sage")
+  archivedAt  DateTime? @db.Timestamptz(3)
+  createdAt   DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime  @updatedAt @db.Timestamptz(3)
+  business    Business  @relation(fields: [businessId], references: [id])
+
+  staff        StaffService[]
+  appointments Appointment[]
+  openings     Opening[]
+  waitlist     WaitlistEntry[]
+
+  @@unique([businessId, id])
+}
+
+model StaffService {
+  businessId String  @db.Uuid
+  staffId    String  @db.Uuid
+  serviceId  String  @db.Uuid
+  staff      Staff   @relation(fields: [businessId, staffId], references: [businessId, id])
+  service    Service @relation(fields: [businessId, serviceId], references: [businessId, id])
+
+  @@id([staffId, serviceId])
+}
+
+/// Weekly working hours in local minutes from midnight. weekday: 1 = Monday, 7 = Sunday.
+model StaffHours {
+  id         String @id @default(uuid(7)) @db.Uuid
+  businessId String @db.Uuid
+  staffId    String @db.Uuid
+  weekday    Int
+  startMin   Int
+  endMin     Int
+  staff      Staff  @relation(fields: [businessId, staffId], references: [businessId, id])
+
+  /// Several periods a day make a split shift. An exclusion constraint keeps them from overlapping.
+  @@unique([staffId, weekday, startMin])
+}
+
+/// Time a provider is busy outside SlotBack: time off, or a walk-in found in the studio diary.
+model DiaryBlock {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  businessId String   @db.Uuid
+  staffId    String   @db.Uuid
+  startsAt   DateTime @db.Timestamptz(3)
+  endsAt     DateTime @db.Timestamptz(3)
+  label      String
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+  business   Business @relation(fields: [businessId], references: [id])
+  staff      Staff    @relation(fields: [businessId, staffId], references: [businessId, id])
+
+  @@index([businessId, staffId, startsAt])
+}
+
+model Customer {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  businessId String    @db.Uuid
+  name       String
+  phone      String?
+  email      String?
+  notes      String?
+  optedOutAt DateTime? @db.Timestamptz(3)
+  archivedAt DateTime? @db.Timestamptz(3)
+  createdAt  DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime  @updatedAt @db.Timestamptz(3)
+  business   Business  @relation(fields: [businessId], references: [id])
+
+  appointments Appointment[]
+  reservations Reservation[]
+  waitlist     WaitlistEntry[]
+  offers       Offer[]
+  holds        Hold[]
+  deliveries   Delivery[]
+
+  @@unique([businessId, id])
+  @@index([businessId, name])
+}
+
+/// Name, duration and price are snapshots: later service edits never rewrite history.
+model Appointment {
+  id             String            @id @default(uuid(7)) @db.Uuid
+  businessId     String            @db.Uuid
+  staffId        String            @db.Uuid
+  serviceId      String            @db.Uuid
+  customerId     String            @db.Uuid
+  startsAt       DateTime          @db.Timestamptz(3)
+  endsAt         DateTime          @db.Timestamptz(3)
+  serviceName    String
+  durationMin    Int
+  bufferMin      Int               @default(0)
+  priceMinor     Int
+  status         AppointmentStatus @default(BOOKED)
+  source         AppointmentSource @default(STAFF)
+  /// The opening this booking filled. Set only for recovered bookings.
+  openingId      String?           @db.Uuid
+  notes          String?
+  idempotencyKey String?
+  version        Int               @default(1)
+  paidMinor      Int?
+  paidAt         DateTime?         @db.Timestamptz(3)
+  outcomeAt      DateTime?         @db.Timestamptz(3)
+  cancelledAt    DateTime?         @db.Timestamptz(3)
+  cancelReason   String?
+  createdAt      DateTime          @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime          @updatedAt @db.Timestamptz(3)
+  business       Business          @relation(fields: [businessId], references: [id])
+  staff          Staff             @relation(fields: [businessId, staffId], references: [businessId, id])
+  service        Service           @relation(fields: [businessId, serviceId], references: [businessId, id])
+  customer       Customer          @relation(fields: [businessId, customerId], references: [businessId, id])
+  filledOpening  Opening?          @relation("Replacement", fields: [businessId, openingId], references: [businessId, id], onDelete: Restrict)
+
+  reservation     Reservation?
+  originalOpening Opening?     @relation("Original")
+  auditEvents     AuditEvent[]
+
+  @@unique([businessId, id])
+  @@unique([businessId, idempotencyKey])
+  @@index([businessId, startsAt])
+  @@index([businessId, customerId, startsAt])
+  @@index([openingId])
+}
+
+/// The single table every held or booked interval passes through. A GiST exclusion
+/// constraint forbids overlaps per provider and per customer. Rows are deleted on release.
+model Reservation {
+  id            String          @id @default(uuid(7)) @db.Uuid
+  businessId    String          @db.Uuid
+  staffId       String          @db.Uuid
+  customerId    String          @db.Uuid
+  kind          ReservationKind
+  startsAt      DateTime        @db.Timestamptz(3)
+  endsAt        DateTime        @db.Timestamptz(3)
+  /// endsAt plus the buffer. The provider is busy until here, the customer only until endsAt.
+  busyUntil     DateTime        @db.Timestamptz(3)
+  appointmentId String?         @unique @db.Uuid
+  holdId        String?         @unique @db.Uuid
+  createdAt     DateTime        @default(now()) @db.Timestamptz(3)
+  business      Business        @relation(fields: [businessId], references: [id])
+  staff         Staff           @relation(fields: [businessId, staffId], references: [businessId, id])
+  customer      Customer        @relation(fields: [businessId, customerId], references: [businessId, id])
+  appointment   Appointment?    @relation(fields: [businessId, appointmentId], references: [businessId, id], onDelete: Restrict)
+  hold          Hold?           @relation(fields: [businessId, holdId], references: [businessId, id], onDelete: Restrict)
+
+  @@unique([businessId, appointmentId])
+  @@unique([businessId, holdId])
+  @@index([businessId, startsAt])
+}
+
+model WaitlistEntry {
+  id               String            @id @default(uuid(7)) @db.Uuid
+  businessId       String            @db.Uuid
+  customerId       String            @db.Uuid
+  serviceId        String            @db.Uuid
+  /// null = any provider
+  staffId          String?           @db.Uuid
+  /// Minutes this person needs. Starts at the service duration; staff may extend it.
+  durationMin      Int
+  dateFrom         DateTime          @db.Date
+  dateTo           DateTime          @db.Date
+  timeFromMin      Int               @default(0)
+  timeToMin        Int               @default(1440)
+  minNoticeMinutes Int               @default(60)
+  contact          ContactPreference @default(SMS)
+  status           WaitlistStatus    @default(ACTIVE)
+  consentAt        DateTime          @db.Timestamptz(3)
+  consentSource    String
+  joinedAt         DateTime          @db.Timestamptz(3)
+  /// When the entry left the queue (booked or left). Drives the waitlist trend.
+  closedAt         DateTime?         @db.Timestamptz(3)
+  createdAt        DateTime          @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime          @updatedAt @db.Timestamptz(3)
+  business         Business          @relation(fields: [businessId], references: [id])
+  customer         Customer          @relation(fields: [businessId, customerId], references: [businessId, id])
+  service          Service           @relation(fields: [businessId, serviceId], references: [businessId, id])
+  staff            Staff?            @relation(fields: [businessId, staffId], references: [businessId, id], onDelete: Restrict)
+
+  offers    Offer[]
+  decisions CandidateDecision[]
+
+  @@unique([businessId, id])
+  @@index([businessId, status, joinedAt, id])
+}
+
+model Opening {
+  id                    String        @id @default(uuid(7)) @db.Uuid
+  businessId            String        @db.Uuid
+  /// Unique: one cancelled appointment can create at most one opening.
+  originalAppointmentId String        @unique @db.Uuid
+  /// First opening of this slot. A cancelled replacement keeps it, so reports count the slot once.
+  rootOpeningId         String        @db.Uuid
+  staffId               String        @db.Uuid
+  serviceId             String        @db.Uuid
+  startsAt              DateTime      @db.Timestamptz(3)
+  endsAt                DateTime      @db.Timestamptz(3)
+  serviceName           String
+  durationMin           Int
+  bufferMin             Int           @default(0)
+  priceMinor            Int
+  status                OpeningStatus
+  closeReason           String?
+  /// Set while WAITING: when quiet hours end and offers may go out.
+  resumeAt              DateTime?     @db.Timestamptz(3)
+  createdById           String?       @db.Uuid
+  createdAt             DateTime      @db.Timestamptz(3)
+  closedAt              DateTime?     @db.Timestamptz(3)
+  updatedAt             DateTime      @updatedAt @db.Timestamptz(3)
+  business              Business      @relation(fields: [businessId], references: [id])
+  staff                 Staff         @relation(fields: [businessId, staffId], references: [businessId, id])
+  service               Service       @relation(fields: [businessId, serviceId], references: [businessId, id])
+  original              Appointment   @relation("Original", fields: [businessId, originalAppointmentId], references: [businessId, id])
+  root                  Opening       @relation("Root", fields: [businessId, rootOpeningId], references: [businessId, id], onDelete: NoAction, onUpdate: NoAction)
+  descendants           Opening[]     @relation("Root")
+
+  replacements Appointment[]       @relation("Replacement")
+  offers       Offer[]
+  holds        Hold[]
+  decisions    CandidateDecision[]
+  deliveries   Delivery[]
+  auditEvents  AuditEvent[]
+
+  @@unique([businessId, id])
+  @@unique([businessId, originalAppointmentId])
+  @@index([businessId, status, startsAt])
+  @@index([status, resumeAt])
+  @@index([rootOpeningId])
+}
+
+model CandidateDecision {
+  id         String        @id @default(uuid(7)) @db.Uuid
+  businessId String        @db.Uuid
+  openingId  String        @db.Uuid
+  entryId    String        @db.Uuid
+  offered    Boolean
+  code       String
+  reason     String
+  decidedAt  DateTime      @db.Timestamptz(3)
+  opening    Opening       @relation(fields: [businessId, openingId], references: [businessId, id])
+  entry      WaitlistEntry @relation(fields: [businessId, entryId], references: [businessId, id])
+
+  /// The same verdict is recorded once per opening; a changed verdict adds a row.
+  @@unique([openingId, entryId, code])
+}
+
+model Offer {
+  id          String        @id @default(uuid(7)) @db.Uuid
+  businessId  String        @db.Uuid
+  openingId   String        @db.Uuid
+  entryId     String        @db.Uuid
+  customerId  String        @db.Uuid
+  status      OfferStatus   @default(OPEN)
+  /// SHA-256 of the link token. The token itself is never stored.
+  tokenHash   String        @unique
+  acceptKey   String?
+  sentAt      DateTime      @db.Timestamptz(3)
+  expiresAt   DateTime      @db.Timestamptz(3)
+  respondedAt DateTime?     @db.Timestamptz(3)
+  business    Business      @relation(fields: [businessId], references: [id])
+  opening     Opening       @relation(fields: [businessId, openingId], references: [businessId, id])
+  entry       WaitlistEntry @relation(fields: [businessId, entryId], references: [businessId, id])
+  customer    Customer      @relation(fields: [businessId, customerId], references: [businessId, id])
+
+  hold     Hold?
+  delivery Delivery?
+
+  @@unique([businessId, id])
+  @@unique([openingId, customerId])
+  @@index([status, expiresAt])
+}
+
+model Hold {
+  id          String     @id @default(uuid(7)) @db.Uuid
+  businessId  String     @db.Uuid
+  openingId   String     @db.Uuid
+  offerId     String     @unique @db.Uuid
+  customerId  String     @db.Uuid
+  status      HoldStatus @default(ACTIVE)
+  receiptHash String     @unique
+  createdAt   DateTime   @db.Timestamptz(3)
+  expiresAt   DateTime   @db.Timestamptz(3)
+  resolvedAt  DateTime?  @db.Timestamptz(3)
+  business    Business   @relation(fields: [businessId], references: [id])
+  opening     Opening    @relation(fields: [businessId, openingId], references: [businessId, id])
+  offer       Offer      @relation(fields: [businessId, offerId], references: [businessId, id])
+  customer    Customer   @relation(fields: [businessId, customerId], references: [businessId, id])
+
+  reservation Reservation?
+
+  @@unique([businessId, id])
+  @@unique([businessId, offerId])
+  @@index([status, expiresAt])
+}
+
+/// Transactional outbox for customer messages. Rows are written with the state change they announce.
+model Delivery {
+  id            String         @id @db.Uuid
+  businessId    String         @db.Uuid
+  customerId    String         @db.Uuid
+  openingId     String?        @db.Uuid
+  offerId       String?        @unique @db.Uuid
+  kind          DeliveryKind
+  subject       String
+  body          String
+  dedupeKey     String         @unique
+  status        DeliveryStatus @default(PENDING)
+  attempts      Int            @default(0)
+  nextAttemptAt DateTime       @default(now()) @db.Timestamptz(3)
+  lastError     String?
+  /// Business time, shown in the inbox.
+  createdAt     DateTime       @db.Timestamptz(3)
+  sentAt        DateTime?      @db.Timestamptz(3)
+  business      Business       @relation(fields: [businessId], references: [id])
+  customer      Customer       @relation(fields: [businessId, customerId], references: [businessId, id])
+  opening       Opening?       @relation(fields: [businessId, openingId], references: [businessId, id], onDelete: Restrict)
+  offer         Offer?         @relation(fields: [businessId, offerId], references: [businessId, id], onDelete: Restrict)
+
+  @@unique([businessId, offerId])
+  @@index([status, nextAttemptAt])
+  @@index([businessId, createdAt])
+}
+
+model AuditEvent {
+  id            String       @id @default(uuid(7)) @db.Uuid
+  /// Total order, because several events can share one business timestamp.
+  seq           BigInt       @unique @default(autoincrement())
+  businessId    String       @db.Uuid
+  openingId     String?      @db.Uuid
+  appointmentId String?      @db.Uuid
+  actorType     ActorType
+  actorUserId   String?      @db.Uuid
+  actorName     String
+  type          String
+  title         String
+  detail        String?
+  at            DateTime     @db.Timestamptz(3)
+  recordedAt    DateTime     @default(now()) @db.Timestamptz(3)
+  business      Business     @relation(fields: [businessId], references: [id])
+  opening       Opening?     @relation(fields: [businessId, openingId], references: [businessId, id], onDelete: Restrict)
+  appointment   Appointment? @relation(fields: [businessId, appointmentId], references: [businessId, id], onDelete: Restrict)
+
+  @@index([businessId, at])
+  @@index([openingId, seq])
+  @@index([appointmentId])
+}
+
+/// now = PAUSED ? demoTime : demoTime + (real now - anchoredAt)
+model DemoClock {
+  businessId String    @id @db.Uuid
+  mode       ClockMode @default(PAUSED)
+  demoTime   DateTime  @db.Timestamptz(3)
+  anchoredAt DateTime  @db.Timestamptz(3)
+  business   Business  @relation(fields: [businessId], references: [id])
+}

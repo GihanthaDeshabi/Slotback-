@@ -1,0 +1,13 @@
+erDiagram
+  Customer ||--o{ Appointment : books
+  Customer ||--o{ WaitlistEntry : joins
+  Appointment ||--o| Opening : "cancelled into"
+  Opening ||--o{ CandidateDecision : explains
+  WaitlistEntry ||--o{ CandidateDecision : "considered in"
+  Opening ||--o{ Offer : makes
+  Offer ||--o| Hold : "accepted into"
+  Offer ||--o| Delivery : "announced by"
+  Appointment ||--o| Reservation : occupies
+  Hold ||--o| Reservation : occupies
+  Opening ||--o{ Appointment : "filled by"
+  Opening ||--o{ AuditEvent : records
