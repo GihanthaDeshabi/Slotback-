@@ -1,8 +1,0 @@
-flowchart LR
-  O["Owner"] --> W
-  S["Staff"] --> W
-  C["Customer, no account"] --> W["Web app<br/>Next.js, port 3200"]
-  W -- "REST with cookie and CSRF token,<br/>or with a link token" --> A["API<br/>NestJS, port 4200"]
-  A -. "Socket.IO: changed" .-> W
-  A --> P[("PostgreSQL<br/>slotback_practice")]
-  A --> I["Simulated channel<br/>nothing leaves the computer"]
